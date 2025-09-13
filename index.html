@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Note Taking App</title>
+    <link rel="icon" href="c:\Users\condor\Pictures\ai\note.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+        }
+        #mediaInput {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-black text-white">
+    <div class="container mx-auto p-4">
+        <h1 class="text-3xl font-bold mb-4">Note Taking App</h1>
+        <div class="mb-4">
+            <!-- حقل عنوان الملاحظة -->
+            <input type="text" id="noteTitle" class="w-full p-2 rounded bg-gray-800 text-white mb-2" placeholder="Enter note title">
+            <textarea id="noteInput" class="w-full p-2 rounded bg-gray-800 text-white" rows="4" placeholder="Type your note here..."></textarea>
+            <div class="flex justify-between mt-2">
+                <button id="saveNote" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded flex items-center">
+                    <i class="fas fa-save mr-2"></i> Save Note
+                </button>
+                <button id="translateNote" class="bg-purple-500 hover:bg-purple-700 text-white font-bold py-2 px-4 rounded flex items-center">
+                    <i class="fas fa-language mr-2"></i> Translate
+                </button>
+                <button id="speakNote" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded flex items-center">
+                    <i class="fas fa-volume-up mr-2"></i> Listen
+                </button>
+                <button id="listenNote" class="bg-yellow-500 hover:bg-yellow-700 text-white font-bold py-2 px-4 rounded flex items-center">
+                    <i class="fas fa-microphone mr-2"></i> Speak
+                </button>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <label for="mediaInput" class="flex items-center justify-center bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-4 rounded cursor-pointer">
+                <i class="fas fa-upload mr-2"></i> Select File (Image, Video, or Audio)
+            </label>
+            <input type="file" id="mediaInput" accept="image/*,video/*,audio/*">
+        </div>
+
+        <div id="notesContainer" class="space-y-4">
+            <!-- Notes will be appended here -->
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('saveNote').addEventListener('click', function() {
+            const noteText = document.getElementById('noteInput').value;
+            const noteTitle = document.getElementById('noteTitle').value;
+            const mediaFile = document.getElementById('mediaInput').files[0];
+            const notesContainer = document.getElementById('notesContainer');
+            const timestamp = new Date().toLocaleString();
+
+            if (noteText || mediaFile) {
+                const noteDiv = document.createElement('div');
+                noteDiv.classList.add('bg-gray-800', 'p-4', 'rounded', 'relative', 'cursor-pointer');
+                
+                noteDiv.addEventListener('click', function() {
+                    openNoteWindow(noteTitle, noteText, mediaFile, timestamp);
+                });
+
+                const timeP = document.createElement('p');
+                timeP.classList.add('text-gray-400', 'text-sm', 'mb-2');
+                timeP.textContent = `Created on: ${timestamp}`;
+                noteDiv.appendChild(timeP);
+
+                // عرض العنوان مع النص
+                if (noteTitle) {
+                    const titleP = document.createElement('h2');
+                    titleP.classList.add('text-2xl', 'font-bold', 'mb-2', 'text-red-500', 'underline');  // تم تغيير الحجم واللون وإضافة الخط تحت العنوان
+                    titleP.textContent = noteTitle;
+                    noteDiv.appendChild(titleP);
+                }
+
+                if (noteText) {
+                    const noteP = document.createElement('p');
+                    noteP.textContent = noteText;
+                    noteDiv.appendChild(noteP);
+                }
+
+                if (mediaFile) {
+                    const mediaElement = document.createElement(mediaFile.type.startsWith('image/') ? 'img' : mediaFile.type.startsWith('video/') ? 'video' : 'audio');
+                    mediaElement.src = URL.createObjectURL(mediaFile);
+                    mediaElement.classList.add('mt-2', 'rounded');
+                    mediaElement.controls = true;
+                    noteDiv.appendChild(mediaElement);
+                }
+
+                const deleteButton = document.createElement('button');
+                deleteButton.classList.add('absolute', 'top-2', 'right-2', 'bg-red-500', 'hover:bg-red-700', 'text-white', 'font-bold', 'py-1', 'px-2', 'rounded');
+                deleteButton.innerHTML = '<i class="fas fa-trash"></i>';
+                deleteButton.addEventListener('click', function(event) {
+                    event.stopPropagation();
+                    notesContainer.removeChild(noteDiv);
+                });
+                noteDiv.appendChild(deleteButton);
+
+                notesContainer.appendChild(noteDiv);
+                document.getElementById('noteInput').value = '';
+                document.getElementById('noteTitle').value = ''; // إعادة تعيين العنوان
+                document.getElementById('mediaInput').value = '';
+            }
+        });
+
+        document.getElementById('translateNote').addEventListener('click', function() {
+            const noteText = document.getElementById('noteInput').value;
+            const targetLanguage = 'ar'; // يمكن تغيير اللغة المستهدفة هنا
+            if (noteText) {
+                const url = `https://translate.google.com/?sl=auto&tl=${targetLanguage}&text=${encodeURIComponent(noteText)}&op=translate`;
+                window.open(url, "_blank");
+            }
+        });
+
+        function openNoteWindow(noteTitle, noteText, mediaFile, timestamp) {
+            const noteWindow = window.open("", "_blank", "width=400,height=400");
+            noteWindow.document.write("<html><head><title>Note Details</title></head><body style='background-color: black; color: white; font-family: Roboto, sans-serif; padding: 20px;'>");
+            noteWindow.document.write("<h2>Note Details</h2>");
+            noteWindow.document.write("<p><strong>Created on:</strong> " + timestamp + "</p>");
+            if (noteTitle) {
+                noteWindow.document.write("<h3>" + noteTitle + "</h3>");
+            }
+            noteWindow.document.write("<p>" + noteText + "</p>");
+            
+            if (mediaFile) {
+                const mediaURL = URL.createObjectURL(mediaFile);
+                if (mediaFile.type.startsWith('image/')) {
+                    noteWindow.document.write("<img src='" + mediaURL + "' style='max-width: 100%; border-radius: 8px;' />");
+                } else if (mediaFile.type.startsWith('video/')) {
+                    noteWindow.document.write("<video src='" + mediaURL + "' controls style='max-width: 100%; border-radius: 8px;'></video>");
+                } else if (mediaFile.type.startsWith('audio/')) {
+                    noteWindow.document.write("<audio src='" + mediaURL + "' controls style='width: 100%;'></audio>");
+                }
+            }
+
+            noteWindow.document.write("</body></html>");
+            noteWindow.document.close();
+        }
+
+        document.getElementById('speakNote').addEventListener('click', function() {
+            const noteText = document.getElementById('noteInput').value;
+            if (noteText) {
+                const utterance = new SpeechSynthesisUtterance(noteText);
+                speechSynthesis.speak(utterance);
+            }
+        });
+
+        document.getElementById('listenNote').addEventListener('click', function() {
+            const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.lang = 'en-US';
+            recognition.start();
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('noteInput').value = transcript;
+            };
+        });
+    </script>
+</body>
+</html>
+
